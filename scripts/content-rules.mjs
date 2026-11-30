@@ -63,3 +63,11 @@ export function factTexts(f) {
   (f.o ?? []).forEach((o, i) => out.push([`o[${i}]`, o]));
   return out;
 }
+
+/** Research 대상 카드 하나의 글들 */
+export function entityTexts(e) {
+  const out = [];
+  for (const k of ['name', 'def', 'use', 'relation']) if (e[k]) out.push([k, e[k]]);
+  (e.traits ?? []).forEach((t, i) => out.push([`traits[${i}]`, t]));
+  return out;
+}

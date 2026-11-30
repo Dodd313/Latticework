@@ -781,54 +781,112 @@ export function latPeriodQuiz(data: StudyData, state: StudyState, log: LogRow[],
   return { id, title, range: `${out.length}문항`, questions: out };
 }
 
-// ---------- Research: 분석 중인 기업의 사실 복습 ----------
+// ---------- Research: 분석 중인 기업의 대상 카드와 문제 ----------
 /**
- * 자료는 docs/data/research.json. 사실 하나가 기억 단위다(id 는 rs-<기업>-<열쇠>). 소유자의 분석 일지에서 뽑고, 일지에 없는 사실은 더하지 않는다.
- * 값이 바뀐 사실은 새 사실로 넣고 옛 사실은 retired 로 물린다(asOf 가 그 값의 기준일).
+ * 자료는 docs/data/research.json(2026-11-30 소유자 결정으로 대상 중심 구조).
+ * 대상(entity)은 분석에서 설명할 수 있어야 하는 것 하나(등급, 가격지표, 가격평가기관, 자료 출처, 기업, 광산, 지표, 시장, 용어). id 는 rse-<기업>-<열쇠>.
+ * 대상마다 카드(정의, 특징, 분석에서의 쓰임, 회사와의 관계)와 문제 2~4개(fact, id 는 rs-<기업>-<열쇠>-<번호>, entity 에 대상 id).
+ * 카드는 개념처럼 일일 학습에서 먼저 읽고, "이해했어요"를 누른 다음 날부터 그 대상의 문제가 Research 에 나온다(하루 분량 제한은 없다).
+ * 값이 바뀐 사실은 새 문제로 넣고 옛 문제는 retired 로 물린다(asOf 가 그 값의 기준일). entity 가 없는 문제는 예전 구조(관문 없이 열림).
  */
 export type ResearchCompany = { id: string; name: string; ticker: string; ko?: string; sector?: string; note?: string; since?: string };
-export type ResearchFact = { id: string; co: string; group: string; q: string; a: string; o: string[]; w: string; asOf: string; added?: string; links?: string[]; retired?: boolean };
-export type ResearchData = { version: number; updatedAt?: string; groups?: Record<string, string>; companies: ResearchCompany[]; facts: ResearchFact[] };
+export type ResearchEntity = {
+  id: string;
+  co: string;
+  type: string;
+  name: string;
+  en?: string;
+  def: string;
+  traits?: string[];
+  use?: string;
+  relation?: string;
+  asOf?: string;
+  src?: { title: string; url: string }[];
+  links?: string[];
+  added?: string;
+  retired?: boolean;
+};
+export type ResearchFact = { id: string; co: string; group: string; q: string; a: string; o: string[]; w: string; asOf: string; added?: string; links?: string[]; retired?: boolean; entity?: string };
+export type ResearchData = { version: number; updatedAt?: string; groups?: Record<string, string>; types?: Record<string, string>; companies: ResearchCompany[]; entities?: ResearchEntity[]; facts: ResearchFact[] };
 
 export const liveFacts = (rd: ResearchData, co: string): ResearchFact[] => rd.facts.filter((f) => f.co === co && !f.retired);
+export const liveEntities = (rd: ResearchData, co?: string): ResearchEntity[] => (rd.entities ?? []).filter((e) => !e.retired && (!co || e.co === co));
 
-/** 기업 하나의 오늘 상황: 사실 수, 배운 수, 오늘 복습할 수. */
-export function researchStatus(rd: ResearchData, state: StudyState, co: string, today: string): { total: number; seen: number; due: number } {
+/** 문제로 낼 수 있는 Research 문제인가. 이미 푼 문제와 대상이 없는 예전 문제는 열려 있고, 나머지는 대상 카드를 어제까지 이해했어요 한 것만. */
+export function factOpen(f: ResearchFact, state: StudyState, today: string): boolean {
+  if (!f.entity || state.cards[f.id]) return true;
+  const m = state.marks?.[f.entity];
+  return !!m && m.k === 'ok' && m.d < today;
+}
+
+/** 일일 학습에서 읽을 Research 대상 카드: 문제가 하나라도 있고, 이해했어요와 빼기를 누르지 않은 것. 들어온 순서대로, 나중에 다시는 끝으로. */
+export function researchQueue(rd: ResearchData | null, state: StudyState, co?: string): ResearchEntity[] {
+  if (!rd) return [];
+  const withQ = new Set(rd.facts.filter((f) => !f.retired && f.entity).map((f) => f.entity!));
+  const list = liveEntities(rd, co).filter((e) => withQ.has(e.id) && !['ok', 'skip'].includes(state.marks?.[e.id]?.k ?? ''));
+  const key = (e: ResearchEntity) => {
+    const m = state.marks?.[e.id];
+    return `${m ? `1${m.t}` : '0'}|${e.added ?? ''}`;
+  };
+  return list.map((e, i) => ({ e, i, k: key(e) })).sort((a, b) => (a.k < b.k ? -1 : a.k > b.k ? 1 : a.i - b.i)).map((x) => x.e);
+}
+
+/** 기업 하나의 오늘 상황: 열린 문제 수, 푼 수, 오늘 복습할 수, 아직 읽지 않아 잠긴 문제 수와 읽을 카드 수. */
+export function researchStatus(rd: ResearchData, state: StudyState, co: string, today: string): { total: number; seen: number; due: number; locked: number; toRead: number; tomorrow: number } {
   const fs = liveFacts(rd, co);
+  const skipped = new Set(Object.entries(state.marks ?? {}).filter(([, m]) => m.k === 'skip').map(([id]) => id));
+  let total = 0;
   let seen = 0;
   let due = 0;
+  let locked = 0;
+  let tomorrow = 0;
   for (const f of fs) {
     const c = state.cards[f.id];
+    if (!factOpen(f, state, today)) {
+      if (f.entity && skipped.has(f.entity)) continue;
+      if (f.entity && state.marks?.[f.entity]?.k === 'ok') tomorrow++;
+      else locked++;
+      continue;
+    }
+    total++;
     if (!c) continue;
     seen++;
     if (c.due <= today) due++;
   }
-  return { total: fs.length, seen, due };
+  return { total, seen, due, locked, toRead: researchQueue(rd, state, co).length, tomorrow };
+}
+
+/** 대상의 종류 이름(등급과 제품, 가격지표 등). 예전 문제는 묶음 이름. */
+export function researchKind(rd: ResearchData, f: ResearchFact): string {
+  const e = f.entity ? rd.entities?.find((x) => x.id === f.entity) : undefined;
+  return e ? (rd.types?.[e.type] ?? e.type) : (rd.groups?.[f.group] ?? f.group);
 }
 
 function rsQ(rd: ResearchData, co: ResearchCompany, f: ResearchFact, seed: string): Q {
   const rand = rng(`${seed}:${f.id}`);
   const options = shuffle([f.a, ...f.o.slice(0, 3)], rand);
-  const group = rd.groups?.[f.group] ?? f.group;
-  // 해설에는 공부한 날짜를 붙이지 않는다(ops/CLAUDE.md 5). 기준일은 자료의 asOf 에만 둔다.
-  const explain = f.w;
-  return { key: `${f.id}:mc`, unit: f.id, sect: 'rs', type: 'mc', kicker: `${co.ticker} · ${group}`, q: f.q, options, answer: options.indexOf(f.a), explain };
+  // 머리말에는 대상의 이름이 아니라 종류를 쓴다(이름이 답을 흘리지 않게). 해설에는 공부한 날짜를 붙이지 않는다(ops/CLAUDE.md 5).
+  return { key: `${f.id}:mc`, unit: f.id, sect: 'rs', type: 'mc', kicker: `${co.ticker} · ${researchKind(rd, f)}`, q: f.q, options, answer: options.indexOf(f.a), explain: f.w };
 }
 
 /**
- * 기업 하나의 Research 세션. 복습할 때가 된 사실(기억이 약한 순서), 새 사실(일지 순서, 묶음을 번갈아), 나머지(약한 순서).
- * weak 는 추가 학습: 오늘 안 나온 사실부터.
+ * 기업 하나의 Research 세션. 열린 문제만 낸다. 복습할 때가 된 문제(기억이 약한 순서), 새 문제(대상을 번갈아, 같은 대상 안은 자료 순서), 나머지(약한 순서).
+ * weak 는 추가 학습: 오늘 안 나온 문제부터.
  */
 export function buildResearch(rd: ResearchData, state: StudyState, co: string, today: string, now: Date, count: number, mode: 'daily' | 'weak' = 'daily', asked: Asked = NONE): Q[] {
   const company = rd.companies.find((c) => c.id === co);
   if (!company) return [];
-  const fs = liveFacts(rd, co);
+  const fs = liveFacts(rd, co).filter((f) => factOpen(f, state, today));
   const weak = (a: ResearchFact, b: ResearchFact) => recall(state.cards[a.id], now) - recall(state.cards[b.id], now);
   const seen = fs.filter((f) => state.cards[f.id]).sort(weak);
   const due = seen.filter((f) => state.cards[f.id].due <= today);
-  // 새 사실은 묶음(광산, 사업, 산업 등)을 번갈아 낸다. 같은 묶음 안은 일지 순서.
+  // 새 문제는 대상을 번갈아 낸다(같은 대상의 문제가 잇달아 나오지 않게). 예전 문제는 묶음으로 번갈아.
   const groups = new Map<string, ResearchFact[]>();
-  for (const f of fs) if (!state.cards[f.id]) (groups.get(f.group) ?? groups.set(f.group, []).get(f.group)!).push(f);
+  for (const f of fs) {
+    if (state.cards[f.id]) continue;
+    const g = f.entity ?? f.group;
+    (groups.get(g) ?? groups.set(g, []).get(g)!).push(f);
+  }
   const fresh: ResearchFact[] = [];
   for (let i = 0, more = true; more; i++) {
     more = false;

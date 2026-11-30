@@ -268,13 +268,16 @@ function ResearchRow() {
     if (!researchData?.companies.length) return null;
     let due = 0;
     let fresh = 0;
+    let toRead = 0;
     for (const c of researchData.companies) {
       const s = researchStatus(researchData, study, c.id, today);
       due += s.due;
       fresh += s.total - s.seen;
+      toRead += s.toRead;
     }
     const names = researchData.companies.map((c) => c.ticker).join(', ');
-    return { names, aside: due > 0 ? `복습 ${due}` : fresh > 0 ? `새 사실 ${fresh}` : '모두 봄', hot: due > 0 };
+    // 문제는 일일 학습에서 대상 카드를 읽은 다음 날부터 열린다. 열린 문제가 없으면 읽을 카드 수를 보인다.
+    return { names, aside: due > 0 ? `복습 ${due}` : fresh > 0 ? `새 문제 ${fresh}` : toRead > 0 ? `읽을 카드 ${toRead}` : '모두 봄', hot: due > 0 };
   }, [researchData, study, today]);
   if (!info) return null;
   return (

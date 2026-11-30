@@ -2,7 +2,7 @@ import React, { createContext, startTransition, useCallback, useContext, useEffe
 import { Platform } from 'react-native';
 import { Day, EMPTY_USER, Market, Memo, NewsLogEntry, QuizScore, Review, SeenState, Thread, UserData } from './types';
 import { addDays, kstDate, todayKST } from './dates';
-import { Asked, Card, LAT_GOAL, LogRow, Q, ReadMark, ResearchData, StudyData, StudyDay, StudyState, Vocab, daysFromLog, carryWas, duePicker, emptyStudy, mergeMarks, newDayRecord, readOn, readQueue, rebuildFromLog, review, vocKind, withFirsts, xpFor } from './study';
+import { Asked, Card, LAT_GOAL, LogRow, Q, ReadMark, ResearchData, StudyData, StudyDay, StudyState, Vocab, daysFromLog, carryWas, duePicker, emptyStudy, mergeMarks, newDayRecord, readOn, readQueue, rebuildFromLog, researchQueue, review, vocKind, withFirsts, xpFor } from './study';
 import { LearnedTree, UnlockEvent, UnlockPlan, carryIds, carrySeen, firstOf, freshSince, idsOn, learnedTree, unlockEvents, unlockPlan } from './knowledge';
 import { Period, PeriodStats, periodDates, periodStats, recapDue } from './period';
 import type { LattiData } from './lattiTypes';
@@ -725,20 +725,21 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     saveLater(STUDY_KEY, () => studyRef.current);
   }, [studyData, todayStr]);
 
-  // 읽을 개념이 있는 날은 읽기 목표 1개(2026-11-27 소유자 결정). 낮에 새 카드가 들어와도 1로 올린다.
+  // 읽을 개념(이나 Research 대상 카드)이 있는 날은 읽기 목표 1개(2026-11-27 소유자 결정). 낮에 새 카드가 들어와도 1로 올린다.
   // 아무것도 읽지 않았는데 읽을 차례가 비면(자료가 바뀌어 빠지는 등) 0으로 되돌린다. 할 일이 없는 목표로 연속 기록이 끊기지 않게.
   useEffect(() => {
     if (!studyData) return;
     const cur = studyRef.current;
     const rec = cur.days[todayStr];
     if (!rec) return;
-    const want = readQueue(studyData, cur).length > 0 || (rec.read ?? 0) > 0 ? 1 : 0;
+    // Research 대상 카드도 같은 일일 학습에서 읽는다(2026-11-30 소유자 결정).
+    const want = readQueue(studyData, cur).length > 0 || researchQueue(researchData, cur).length > 0 || (rec.read ?? 0) > 0 ? 1 : 0;
     if ((rec.readGoal ?? 0) === want) return;
     const next: StudyState = { ...cur, days: { ...cur.days, [todayStr]: { ...rec, readGoal: want } } };
     studyRef.current = next;
     setStudy(next);
     saveLater(STUDY_KEY, () => studyRef.current);
-  }, [studyData, study.days[todayStr], todayStr]);
+  }, [studyData, researchData, study.days[todayStr], todayStr]);
 
   const markConcept = useCallback((conceptId: string, k: ReadMark['k']) => {
     const cur = studyRef.current;
