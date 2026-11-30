@@ -31,7 +31,8 @@
    "at": "2026-11-26",
    "vocab": 2,
    "note": "significant, parity 단어. RP, MMF, 기업어음은 하위 요소 판정으로 자금시장 카드의 sub 로 넣음. 드라이브가 이동을 허용하지 않아 수집함에 남음(소유자가 옮겨야 함).",
-   "pending": []
+   "pending": [],
+   "moveByOwner": true
   },
   "1pBMyblQhi_t7NmHak8zof7CnnJ7Vr04KSl8uw2BajiQ": {
    "title": "금융 전반 1강",
@@ -100,7 +101,8 @@
    "cards": 1,
    "doc": "1L8HzOyLnNhQOvNWa5Z7dQcGzMlUOGqPGqUdYkQdDpYI",
    "note": "> pig iron: 선철 카드(n:econ-resources, EIA 용어집과 worldsteel). 드라이브가 이동을 허용하지 않아 수집함에 남음(소유자가 옮겨야 함).",
-   "pending": []
+   "pending": [],
+   "moveByOwner": true
   },
   "1MA0mgVDUvRV7ElxNZICC64DPNIK7IOxfeESStsUwBaw": {
    "title": "금융 전반 7강",
@@ -121,6 +123,12 @@
    "doc": "1Ej0qYeJU1mfUx3GF61wz_TTEz_N0yvgiCVclkxJKVZA",
    "note": "금융위원회(sub 증권선물위원회), 금융감독원(sub 한국은행의 검사 요구: 이름 독립성에 걸려 독립 카드 대신 하위 요소), 예금보험공사(sub 부보금융회사) 새 카드. 노트의 \"규칙과 집행의 분리\"는 제17조 제2호와 맞지 않아 단정하지 않음. 처리됨으로 옮김",
    "pending": []
+  },
+  "1Plcezj289zuF89nD81bzHp8bJkxrHih5wBUzO_-kwVU": {
+   "title": "12/01",
+   "status": "memo",
+   "made": "2026-11-30",
+   "note": "Claude 가 만든 빈 메모 문서(12-2단계). 소유자가 적으면 처리 뒤 처리됨으로 옮긴다."
   }
  },
  "log": [
