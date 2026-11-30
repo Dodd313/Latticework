@@ -101,6 +101,16 @@
    "doc": "1L8HzOyLnNhQOvNWa5Z7dQcGzMlUOGqPGqUdYkQdDpYI",
    "note": "> pig iron: 선철 카드(n:econ-resources, EIA 용어집과 worldsteel). 드라이브가 이동을 허용하지 않아 수집함에 남음(소유자가 옮겨야 함).",
    "pending": []
+  },
+  "1MA0mgVDUvRV7ElxNZICC64DPNIK7IOxfeESStsUwBaw": {
+   "title": "금융 전반 7강",
+   "status": "done",
+   "at": "2026-11-29",
+   "cards": 2,
+   "vocab": 4,
+   "doc": "1clj9OJPGm0FInNigmrOb2xrPxyHlTde0OIxEYyWnflw",
+   "note": "청산(sub 채무인수, 차감, 결제이행보증; 다섯 단계 줄은 이름 독립성에 걸려 청산 카드의 특징으로, 주문 단계는 받칠 조문이 없어 뺌), 한국예탁결제원(sub 전자등록계좌부) 새 카드. 노트의 \"증권사별 합계가 자기계좌부에\"는 원문과 달라 카드는 원문(고객관리계좌부 별도)을 따름. 작업 프로세스 재시작으로 커밋과 이동은 2026-11-30 에 마침. 처리됨으로 옮김",
+   "pending": []
   }
  },
  "log": [
@@ -141,6 +151,17 @@
     "1qByzMxTxQZ9DITb882ouOx8fgmDnyeahzhgL5_b5boo",
     "1L8HzOyLnNhQOvNWa5Z7dQcGzMlUOGqPGqUdYkQdDpYI"
    ]
+  },
+  {
+   "at": "2026-11-29",
+   "cards": 2,
+   "questions": 15,
+   "vocab": 4,
+   "facts": 0,
+   "docs": [
+    "1clj9OJPGm0FInNigmrOb2xrPxyHlTde0OIxEYyWnflw"
+   ],
+   "note": "커밋은 2026-11-30"
   }
  ]
 }
