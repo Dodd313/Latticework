@@ -28,6 +28,9 @@ function pathOf(data: StudyData, c: Concept): string {
 type Item = { kind: 'c'; id: string; c: Concept } | { kind: 'e'; id: string; e: ResearchEntity; co?: ResearchCompany };
 
 /** 읽을 차례: 개념 다음에 Research 대상 카드. 나중에 다시를 누른 것은 둘 다 끝으로(누른 순서). */
+/** Research 대상 이름. 이름에 이미 괄호로 영어나 풀네임이 들어 있으면 그대로 둔다(예: "경질 코킹탄 (Hard Coking Coal)"). */
+const entityName = (e: ResearchEntity): string => (/\(.+\)/.test(e.name) ? e.name : nameWithEn(e));
+
 function readItems(data: StudyData | null, rd: ResearchData | null, state: StudyState): Item[] {
   const items: Item[] = [
     ...(data ? readQueue(data, state) : []).map((c): Item => ({ kind: 'c', id: c.id, c })),
@@ -353,7 +356,7 @@ function EntityRead({ item, at, total, readToday, act, skipArm, scroll }: { item
             </T>
           </View>
           <T s={26} w="700" lh={1.35} role="heading" level={1} style={{ marginTop: 6 }}>
-            {nameWithEn(e)}
+            {entityName(e)}
           </T>
           <View style={{ marginTop: 18, borderWidth: 1.5, borderColor: t.ink, borderRadius: 14, padding: 16 }}>
             <T s={12} w="700" c={t.mute} style={{ marginBottom: 4 }}>
@@ -424,7 +427,7 @@ function EntityDone({ e, co, n, delay }: { e: ResearchEntity; co?: ResearchCompa
           Research 에 들어갔어요
         </T>
         <T s={24} w="700" lh={1.35} role="heading" level={1} style={{ marginTop: 4 }}>
-          {nameWithEn(e)}
+          {entityName(e)}
         </T>
       </Rise>
       <Enter delay={delay + 160} duration={520} easing={BACK} y={18} scale={0.92}>
