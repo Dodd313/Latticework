@@ -6,6 +6,7 @@
 // 원칙: 더하기만 한다. 이미 있는 개념, 문제, 마디는 고치거나 지우지 않는다. 검사에 하나라도 걸리면 아무것도 쓰지 않고 1 로 끝난다.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { cardTexts, problemsOf, questionTexts } from './content-rules.mjs';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -70,6 +71,9 @@ for (const [i, it] of (input.items ?? []).entries()) {
   if (!Array.isArray(c.src) || c.src.length < 1) bad(where, '출처가 없다');
   const texts = [c.name, c.def, ...(c.traits ?? []), c.measure, ...(c.contrast ?? []).flatMap((x) => [x.with, x.diff]), c.example, c.analogy];
   for (const t of texts) if (t && TEXT_BAD.test(t)) bad(where, `줄표, 화살표, 주소가 글에 있다: ${t.slice(0, 40)}`);
+  // 글 규칙(ops/CLAUDE.md): 공부 경로(강의, 일지, 노트, 날짜 등)를 가리키지 않는다.
+  for (const [k, t] of cardTexts(c)) for (const why of problemsOf(t)) bad(where, `${k}: ${why} :: ${t.slice(0, 40)}`);
+  for (const q of c.questions ?? []) for (const [k, t] of questionTexts(q)) for (const why of problemsOf(t)) bad(`${where} 문제 ${q.lv}`, `${k}: ${why} :: ${t.slice(0, 40)}`);
   const qs = c.questions ?? [];
   // 문제는 단계 1~4 가 모두 있어야 하고 4~12개. 하위 요소가 있는 개념은 하위 요소의 구분, 적용 문제를 더 둔다.
   const lvSet = new Set(qs.map((q) => q.lv));

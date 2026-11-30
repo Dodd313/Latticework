@@ -8,6 +8,7 @@
 // 원칙: 더하기와 물리기만 한다. 정의(def)와 이름은 고치지 않는다(바꿀 일이면 소유자에게 보고한다). 검사에 하나라도 걸리면 아무것도 쓰지 않고 1 로 끝난다.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { cardTexts, problemsOf, questionTexts } from './content-rules.mjs';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -59,6 +60,9 @@ for (const [i, it] of (input.items ?? []).entries()) {
     else if (!r.why) bad(where, `문제 ${r.id} 를 물리는 이유가 없다`);
     else retire.add(r.id);
   }
+  // 글 규칙(ops/CLAUDE.md): 공부 경로(강의, 일지, 노트, 날짜 등)를 가리키지 않는다.
+  for (const [k, t] of cardTexts({ name: '', card: { sub: it.sub ?? [], traits: it.traits ?? [] } })) for (const why of problemsOf(t)) bad(where, `${k}: ${why} :: ${t.slice(0, 40)}`);
+  for (const q of it.questions ?? []) for (const [k, t] of questionTexts(q)) for (const why of problemsOf(t)) bad(`${where} 새 문제 ${q.lv}`, `${k}: ${why} :: ${t.slice(0, 40)}`);
   const qs = it.questions ?? [];
   let nth = 0;
   for (const q of qs) {

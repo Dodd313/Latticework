@@ -14,7 +14,7 @@
 ## 순서
 
 0. **날짜 확인.** `TZ=Asia/Seoul date +%F` 가 2026-11-26 보다 앞이면 아무것도 하지 않고 "사용 한도 초기화 전이라 쉼" 한 줄만 보고한다.
-1. **맞추기.** `git pull --rebase`. `ops/inbox-state.json`, `ops/drive-folders.json`, `motion-lab/v8/taxonomy.json` 의 referenceGuide 를 읽는다.
+1. **맞추기.** `git pull --rebase`. 그다음 `ops/CLAUDE.md`(콘텐츠 규칙)를 처음부터 끝까지 읽는다. 카드, 문제, 단어, 사실을 만드는 모든 단계가 이 규칙을 따른다(2026-11-30 소유자 지시). `ops/inbox-state.json`, `ops/drive-folders.json`, `motion-lab/v8/taxonomy.json` 의 referenceGuide 를 읽는다.
 2. **새 파일 찾기.** 드라이브 검색 `parentId = '<inbox>'`(폴더 제외). 처리됨 폴더 안은 보지 않는다. `inbox-state.json` 에 done 인 파일은 건너뛴다. 만든 시각이 이른 파일부터.
    - 상태가 memo 인 파일은 이 작업이 만들어 둔 빈 메모 문서다(12-2단계). 읽어서 글이 없으면(빈칸뿐) 처리하지 않고 넘어간다. 글이 있으면 보통 파일처럼 처리하고, 끝나면 처리됨으로 옮긴다.
    - 소유자가 계속 고쳐 쓰는 문서(예: 날짜별로 이어 쓰는 분석 일지, 메모)는 수집함에 남는다. 지난번 처리 뒤 `modifiedTime` 이 바뀌었으면 읽은 글을 지난번에 저장해 둔 글(`ops/inbox-seen/<파일 id>.txt`)과 비교해 새로 늘어난 줄만 처리하고, 처리한 뒤 지금 글로 바꿔 저장한다. 이런 파일은 처리됨으로 옮기지 않고 상태를 watch 로 둔다.
@@ -51,9 +51,9 @@
    - 카드 형식: key, name(약어면 "약어 (풀네임)"), abbr, full, ko, en(한글 이름이면 반드시. 일일 학습 카드와 드라이브 문서 제목에 "한글 (English)" 로 붙는다. 하위 요소도 같다), def, traits 2~4, measure, contrast 1~2, example, analogy, src[{title,url,quote,opened}], questions 4개(lv1 인식 mc, lv2 특징 ox, lv3 구분 mc, lv4 적용 mc, 약어 개념의 lv1 은 이름을 주고 정의를 고르게), docDiff(자료와 출처가 다른 점).
 8. **검증.**
    - `node scripts/check-quotes.mjs <카드 입력>` 이 통과할 때까지 고친다. 끝내 확인 못 한 문장과 인용은 뺀다. 확인된 외부 출처가 하나도 없는 카드는 넣지 않고 pending 에 사유와 함께 남긴다.
-   - 그다음 독립 검증 에이전트 하나(Agent 도구)에 카드 파일 경로를 주고 맡긴다: 인용이 문장을 정말 뒷받침하는지, 출처의 범위(어느 표준, 어느 판, 어느 나라)를 넘지 않았는지, 문제를 정답을 가린 채 풀어 정답이 하나뿐인지, 해설이 맞는지. 애매하면 틀린 것으로 본다. 고친 뒤 check-quotes 를 다시 돌린다.
+   - 그다음 독립 검증 에이전트 하나(Agent 도구)에 카드 파일 경로와 `ops/CLAUDE.md` 를 주고 맡긴다(규칙 1, 2 를 어긴 문제도 찾게 한다): 인용이 문장을 정말 뒷받침하는지, 출처의 범위(어느 표준, 어느 판, 어느 나라)를 넘지 않았는지, 문제를 정답을 가린 채 풀어 정답이 하나뿐인지, 해설이 맞는지. 애매하면 틀린 것으로 본다. 고친 뒤 check-quotes 를 다시 돌린다.
    - **카드만으로 풀리는가(2026-11-27).** 검증 에이전트에게 문제마다 카드 본문(정의, 특징, 측정 기준, 예시, 하위 요소, 구분, 비유)만 주고 풀게 한다. 카드에 없는 지식이 있어야 풀리는 문제, 카드에 나오지 않는 용어나 수치를 묻는 문제는 버리고 카드 안에서 다시 만든다.
-9. **앱에 넣기.** `node scripts/add-cards.mjs <입력> --dry` 가 통과하면 `--dry` 없이 돌린다. 새 마디(학문, 분과, 주제)는 입력의 nodes 에 넣는다(주제는 같은 씨앗 개념이 3개일 때만).
+9. **앱에 넣기.** 넣은 뒤 `node scripts/check-content.mjs` 가 0 건인지 확인한다(걸리면 고쳐서 다시 넣고, 그래도 안 되면 그 카드는 빼고 pending 에 사유를 적는다). `node scripts/add-cards.mjs <입력> --dry` 가 통과하면 `--dry` 없이 돌린다. 새 마디(학문, 분과, 주제)는 입력의 nodes 에 넣는다(주제는 같은 씨앗 개념이 3개일 때만).
    - 하위 요소와 보강은 `node scripts/extend-cards.mjs <입력> --dry` 뒤 `--dry` 없이. 입력 모양은 스크립트 머리말에 있다. 더한 하위 요소와 문제도 8단계 검증(check-quotes 와 검증 에이전트)을 똑같이 거친다. 새 문제에는 날짜가 붙어, 소유자가 이미 배운 개념이면 앱이 다음 학습에서 그 개념을 복습에 올리고 새 문제를 먼저 낸다.
 10. **학습 문서.** `node scripts/cards-to-doc.mjs` 로 확정 양식(논리학/증명 문서형) HTML 을 만든다. 드라이브 `Latticework/<학문>/<분과>` 폴더에 `create_file`(contentMimeType text/html, base64Content 에 `sha256:<해시>:<절대 경로>` 파일 참조)로 올린다. 폴더가 없으면 만들고 `ops/drive-folders.json` 에 적는다. 제목은 "<원자료 제목> 지식 카드 (날짜)". 단어만 있는 날은 문서를 만들지 않는다. 하위 요소나 보강을 더한 개념은 study.json 의 고친 카드 전체를 같은 문서의 "기존 개념 보강" 묶음에 넣는다.
 11. **커밋.** `git status` 로 바뀐 파일이 `docs/data/study.json`, `docs/data/research.json`, `ops/inbox-state.json`, `ops/drive-folders.json`, `ops/inbox-seen/` 아래 파일, (새 학문이나 분과가 생긴 날만) `motion-lab/v8/taxonomy.json` 뿐인지 본다. 다른 파일이 바뀌었으면 커밋하지 말고 멈춘 뒤 보고한다. 메시지 "수집함 처리 날짜: 카드 n장, 단어 m개, 사실 k개". `git pull --rebase` 뒤 `git push`.

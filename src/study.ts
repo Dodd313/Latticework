@@ -810,9 +810,8 @@ function rsQ(rd: ResearchData, co: ResearchCompany, f: ResearchFact, seed: strin
   const rand = rng(`${seed}:${f.id}`);
   const options = shuffle([f.a, ...f.o.slice(0, 3)], rand);
   const group = rd.groups?.[f.group] ?? f.group;
-  // 해설은 "11/21 일지: ..." 처럼 일지 날짜로 시작한다. 날짜가 없으면 기준일을 붙인다.
-  const day = `${Number(f.asOf.slice(5, 7))}/${Number(f.asOf.slice(8, 10))}`;
-  const explain = f.w.startsWith(day) ? f.w : `${f.w} (${day} 기준)`;
+  // 해설에는 공부한 날짜를 붙이지 않는다(ops/CLAUDE.md 5). 기준일은 자료의 asOf 에만 둔다.
+  const explain = f.w;
   return { key: `${f.id}:mc`, unit: f.id, sect: 'rs', type: 'mc', kicker: `${co.ticker} · ${group}`, q: f.q, options, answer: options.indexOf(f.a), explain };
 }
 

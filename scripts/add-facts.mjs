@@ -4,12 +4,13 @@
 //   기업: { id(영어 소문자), name, ticker, ko?, sector?, note?, since? }. 처음 분석하는 기업만 넣는다. 이미 있는 id 는 건너뛴다.
 //   사실: { key, co, group, q, a, o(오답 3개), w, asOf, links?, replaces? }
 //     group: mine 광산 · product 사업 · peer 경쟁사 · industry 산업 · thesis 투자 논지 (research.json 의 groups)
-//     q 는 한 가지만 묻는다. a 는 정답, o 는 일지에 비추어 분명히 틀린 오답 3개. w 는 "11/24 일지: ..." 로 시작하는 해설 한 문장.
+//     q 는 한 가지만 묻는다. a 는 정답, o 는 일지에 비추어 분명히 틀린 오답 3개. w 는 해설 한 문장("일지에 적은", 공부한 날짜를 쓰지 않는다. ops/CLAUDE.md 5).
 //     asOf 는 그 값의 기준일(일지 날짜). links 는 관련 지식 개념 id(study.json 에 있어야 한다).
 //     replaces: 값이 바뀐 사실이면 옛 사실 id. 옛 사실은 지우지 않고 retired 로 물린다.
 // 원칙: 일지에 적힌 사실만 넣는다. 바깥 자료로 고치거나 덧붙이지 않는다(공시와 다르면 보고에만 적는다). 검사에 하나라도 걸리면 아무것도 쓰지 않는다.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { factTexts, problemsOf } from './content-rules.mjs';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -53,6 +54,8 @@ for (const [i, it] of (input.items ?? []).entries()) {
   else if (new Set([it.a, ...it.o]).size !== 4) bad(where, '정답과 오답 4개가 서로 달라야 한다');
   if (!DATE.test(String(it.asOf ?? ''))) bad(where, 'asOf 는 YYYY-MM-DD');
   for (const t of [it.q, it.a, it.w, ...(it.o ?? [])]) if (t && TEXT_BAD.test(t)) bad(where, `줄표, 화살표, 주소: ${String(t).slice(0, 40)}`);
+  // 글 규칙(ops/CLAUDE.md 5): '일지에 적은', '11/21 일지:' 처럼 공부 경로를 가리키지 않는다.
+  for (const [k, t] of factTexts(it)) for (const why of problemsOf(t)) bad(where, `${k}: ${why} :: ${t.slice(0, 40)}`);
   for (const l of it.links ?? []) if (!concepts.has(l)) bad(where, `없는 개념 id ${l}`);
   if (it.replaces) {
     const old = byId.get(it.replaces);
