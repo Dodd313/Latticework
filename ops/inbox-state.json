@@ -22,7 +22,7 @@
    "status": "watch",
    "at": "2026-11-30",
    "modifiedTime": "2026-11-24T08:02:01.772Z",
-   "note": "소유자가 계속 고쳐 쓰는 분석 일지. 2026-11-24 수동 처리: 11/21, 11/23 분을 Research 사실 53개로 넣음(일반 개념은 이미 지식 카드에 있음). 저장한 글은 03:51 판이라 그 뒤 고친 줄은 다음 실행이 새 줄로 처리한다. 보류: Mine No.4 탄질(공개 자료와 달라 보임, 소유자 확인 대기). 11/24 표의 빈칸은 채워지면 처리. 2026-11-26: 새 줄은 11/24 표의 \"셋 모두 애팔래치아? 산맥\" 하나뿐. 소유자의 열린 질문이라 넣지 않음. 2026-11-30 대상 중심으로 다시 만듦(소유자 결정): 예전 사실 53개를 물리고 대상 카드 33개(문제 130개)를 넣음. '? 줄'은 10-K 로 확인(세 광산 모두 앨라배마 Tuscaloosa 카운티, 남부 애팔래치아 지역)해 카드에 반영. 공시 대조: Mine No.4 를 Low Vol 로 적었으나 FY2025 10-K 는 Mine No.4 와 Blue Creek 이 High Vol A, Mine No.7 이 Low Vol. 소유자 확인 전까지 Mine No.4 등급은 넣지 않음.",
+   "note": "소유자가 계속 고쳐 쓰는 분석 일지. 2026-11-24 수동 처리: 11/21, 11/23 분을 Research 사실 53개로 넣음(일반 개념은 이미 지식 카드에 있음). 저장한 글은 03:51 판이라 그 뒤 고친 줄은 다음 실행이 새 줄로 처리한다. 보류: Mine No.4 탄질(공개 자료와 달라 보임, 소유자 확인 대기). 11/24 표의 빈칸은 채워지면 처리. 2026-11-26: 새 줄은 11/24 표의 \"셋 모두 애팔래치아? 산맥\" 하나뿐. 소유자의 열린 질문이라 넣지 않음. 2026-11-30 대상 중심으로 다시 만듦(소유자 결정): 예전 사실 53개를 물리고 대상 카드 33개(문제 130개)를 넣음. '? 줄'은 10-K 로 확인(세 광산 모두 앨라배마 Tuscaloosa 카운티, 남부 애팔래치아 지역)해 카드에 반영. 공시 대조: Mine No.4 를 Low Vol 로 적었으나 FY2025 10-K 는 Mine No.4 와 Blue Creek 이 High Vol A, Mine No.7 이 Low Vol. 소유자 확인 전까지 Mine No.4 등급은 넣지 않음. 2026-12-01: 수집함에 더는 없음(소유자가 옮긴 것으로 보임).",
    "entities": 33
   },
   "1y1RDRAVlNsNaE_PPSn27eY_Ea3EbVu_gPEPGlS56qZg": {
@@ -128,12 +128,36 @@
    "title": "12/01",
    "status": "memo",
    "made": "2026-11-30",
-   "note": "Claude 가 만든 빈 메모 문서(12-2단계). 소유자가 적으면 처리 뒤 처리됨으로 옮긴다."
+   "note": "2026-12-01 확인: 비어 있음"
   },
   "11Wo4YSRY9qgqeHusJorhBSKPg4dcdeUew9eV3qIN7nI": {
    "title": "12/02",
    "status": "memo",
    "made": "2026-12-01"
+  },
+  "1S5dveqvtiiYh1LIrHjQ2bIyT_99K8XoBCSOD9u3dJtU": {
+   "title": "금융 전반 9강",
+   "status": "done",
+   "at": "2026-12-01",
+   "cards": 2,
+   "vocab": 3,
+   "doc": "1dNILkZnGosTs1qmtHem09328MRBb3n1nEoOKgqs6reY",
+   "note": "투자의견, 목표주가 괴리율(ETP 괴리율과 구분해 이름 바꿈) 새 카드. 리포트 구성 요소와 2026 리서치 제고 방안은 조사분석자료 카드에 보강 sub 2개와 문제 3개(방안은 추진 과제로 표기). 금융위원회 보도자료는 fss.or.kr 게시본으로 확인. 처리됨으로 옮김",
+   "pending": []
+  },
+  "13ypPcUBtPuDvA96OTL_8b3lHzwAJvyu4YP1ZYsqLS7U": {
+   "title": "11/30",
+   "status": "done",
+   "at": "2026-12-01",
+   "cards": 3,
+   "vocab": 2,
+   "docs": [
+    "16Qg4WIB3DbwwRF_0jyqx8Yp5wW7GjEp9d_FXmXpKbCY",
+    "1m1ufof3uaM8OZo2GyzzzW_pQsvXsFT0GTs3Rq7O0G9U",
+    "13gRodh1C9etLMKqYM8sz3My_KrRM_0bejO1QkCcWCrU"
+   ],
+   "note": "CLAUDE.md(sub 자동 기억, AGENTS.md; code.claude.com 원문), 이자율 평형(sub CIP, UIP; BIS), 로그수익률 새 카드. 소유자가 만든 문서라 이동 불가, 직접 옮겨야 함",
+   "pending": []
   }
  },
  "log": [
@@ -194,6 +218,21 @@
    "facts": 0,
    "docs": [
     "1Ej0qYeJU1mfUx3GF61wz_TTEz_N0yvgiCVclkxJKVZA"
+   ]
+  },
+  {
+   "at": "2026-12-01",
+   "cards": 5,
+   "questions": 34,
+   "extended": 1,
+   "extendQuestions": 3,
+   "vocab": 5,
+   "entities": 0,
+   "docs": [
+    "1dNILkZnGosTs1qmtHem09328MRBb3n1nEoOKgqs6reY",
+    "16Qg4WIB3DbwwRF_0jyqx8Yp5wW7GjEp9d_FXmXpKbCY",
+    "1m1ufof3uaM8OZo2GyzzzW_pQsvXsFT0GTs3Rq7O0G9U",
+    "13gRodh1C9etLMKqYM8sz3My_KrRM_0bejO1QkCcWCrU"
    ]
   }
  ]
