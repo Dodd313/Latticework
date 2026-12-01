@@ -37,15 +37,20 @@ for (const g of doc.groups) {
     out.push(`<table style="width:100%;border-collapse:collapse;margin:4pt 0 4pt 0;"><tr><td style="border:1pt solid ${INK};border-bottom:none;padding:8pt 12pt 0 12pt;">${P('font-size:9pt;font-weight:bold;', '정의')}</td></tr><tr><td style="border:1pt solid ${INK};border-top:none;padding:2pt 12pt 8pt 12pt;">${P('font-size:11pt;', esc(c.def))}</td></tr></table>`);
     let k = 0;
     if (c.traits?.length) {
-      out.push(H3(++k, '특징'));
+      out.push(H3(++k, c.sections?.length ? '핵심 특징' : '특징'));
       out.push(`<ul style="margin:0;">${c.traits.map((t) => LI(esc(t))).join('')}</ul>`);
+    }
+    // 금융 실무 카드의 절(2026-12-01). 제목은 정해진 용어만 쓴다.
+    for (const sc of c.sections ?? []) {
+      out.push(H3(++k, sc.title));
+      out.push(`<ul style="margin:0;">${sc.items.map((t) => LI(esc(t))).join('')}</ul>`);
     }
     if (c.measure) {
       out.push(H3(++k, '측정 기준'));
       out.push(P('font-size:11pt;', esc(c.measure)));
     }
     if (c.example) {
-      out.push(H3(++k, '예제'));
+      out.push(H3(++k, c.sections?.length ? '사례' : '예제'));
       out.push(`<table style="width:100%;border-collapse:collapse;"><tr><td style="background-color:${SHADE};padding:8pt 12pt;border:none;">${P('font-size:11pt;', esc(c.example))}</td></tr></table>`);
     }
     for (const sb of c.sub ?? []) {
@@ -54,7 +59,7 @@ for (const g of doc.groups) {
       if (sb.traits?.length) out.push(`<ul style="margin:0;">${sb.traits.map((t) => LI(esc(t))).join('')}</ul>`);
     }
     if (c.contrast?.length) {
-      out.push(H3(null, '유사 개념과의 구분'));
+      out.push(H3(null, c.sections?.length ? '비교' : '유사 개념과의 구분'));
       out.push(`<ul style="margin:0;">${c.contrast.map((x) => LI(`${esc(x.with)}: ${esc(x.diff)}`)).join('')}</ul>`);
     }
     if (c.analogy) out.push(P(`font-size:10pt;color:${GREY};margin-top:8pt;`, `비유. ${esc(c.analogy)}`));

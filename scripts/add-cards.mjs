@@ -2,11 +2,12 @@
 // 사용: node scripts/add-cards.mjs <입력.json> [--dry]
 // 입력 모양: { "added": "2026-11-23", "nodes": [마디], "items": [{ "node": "n:...", "card": 카드 }] }
 //   마디: { id, ko, short?, en?, rank: discipline|branch|topic, parent, color?, domain?, was? }. 이미 있는 id 는 건너뛴다(내용이 다르면 멈춘다).
-//   카드: WORK_STRUCTURE.txt [지식 카드 형식]. key, name, abbr?, full?, ko?, en?, def, traits, measure?, contrast, example?, analogy?, src, questions(4개).
+//   카드: WORK_STRUCTURE.txt [지식 카드 형식]. key, name, abbr?, full?, ko?, en?, def, traits, measure?, contrast, example?, analogy?, sections?, src, questions(4개).
+//   sections: 금융 실무 카드의 절 [{ title, items: [문장] }] (2026-12-01). title 은 content-rules.mjs 의 SECTION_TITLES 가운데 하나. 절마다 문장 1~6개.
 // 원칙: 더하기만 한다. 이미 있는 개념, 문제, 마디는 고치거나 지우지 않는다. 검사에 하나라도 걸리면 아무것도 쓰지 않고 1 로 끝난다.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { cardTexts, problemsOf, questionTexts } from './content-rules.mjs';
+import { SECTION_TITLES, cardTexts, lawRefProblems, problemsOf, questionTexts } from './content-rules.mjs';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -69,6 +70,12 @@ for (const [i, it] of (input.items ?? []).entries()) {
   if (!Array.isArray(c.traits) || c.traits.length < 2 || c.traits.length > 4) bad(where, '특징은 2~4개');
   if (!Array.isArray(c.contrast) || c.contrast.length < 1) bad(where, '구분이 없다');
   if (!Array.isArray(c.src) || c.src.length < 1) bad(where, '출처가 없다');
+  for (const sc of c.sections ?? []) {
+    if (!SECTION_TITLES.includes(sc.title)) bad(where, `절 제목 "${sc.title}" 은 정해진 용어가 아니다(${SECTION_TITLES.join(', ')})`);
+    if (!Array.isArray(sc.items) || sc.items.length < 1 || sc.items.length > 6) bad(where, `절 "${sc.title}" 의 문장은 1~6개`);
+  }
+  if (new Set((c.sections ?? []).map((sc) => sc.title)).size !== (c.sections ?? []).length) bad(where, '같은 절 제목이 두 번 나온다');
+  for (const q of c.questions ?? []) for (const [k, t] of questionTexts(q)) for (const why of lawRefProblems(t)) bad(`${where} 문제 ${q.lv}`, `${k}: ${why} :: ${t.slice(0, 40)}`);
   const texts = [c.name, c.def, ...(c.traits ?? []), c.measure, ...(c.contrast ?? []).flatMap((x) => [x.with, x.diff]), c.example, c.analogy];
   for (const t of texts) if (t && TEXT_BAD.test(t)) bad(where, `줄표, 화살표, 주소가 글에 있다: ${t.slice(0, 40)}`);
   // 글 규칙(ops/CLAUDE.md): 공부 경로(강의, 일지, 노트, 날짜 등)를 가리키지 않는다.
@@ -110,6 +117,7 @@ for (const [i, it] of (input.items ?? []).entries()) {
   if (c.abbr) { concept.abbr = c.abbr; concept.full = c.full; }
   concept.card = {
     ko: c.ko, def: c.def, traits: c.traits, measure: c.measure || undefined, contrast: c.contrast, example: c.example || undefined, analogy: c.analogy || undefined,
+    sections: c.sections?.length ? c.sections.map((sc) => ({ title: sc.title, items: sc.items })) : undefined,
     src: (c.src ?? []).map((s) => ({ title: s.title, url: s.url })), added: input.added,
     sub: c.sub?.length ? c.sub.map((sb) => ({ name: sb.name, en: sb.en, abbr: sb.abbr, full: sb.full, def: sb.def, traits: sb.traits, src: (sb.src ?? []).map((s) => ({ title: s.title, url: s.url })) })) : undefined,
   };

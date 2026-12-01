@@ -40,6 +40,10 @@ export function cardTexts(c) {
   (card.contrast ?? []).forEach((x, i) => (add(`contrast[${i}].with`, x?.with), add(`contrast[${i}].diff`, x?.diff)));
   add('example', card.example);
   add('analogy', card.analogy);
+  (card.sections ?? []).forEach((sc, i) => {
+    add(`sections[${i}].title`, sc.title);
+    (sc.items ?? []).forEach((t, j) => add(`sections[${i}].items[${j}]`, t));
+  });
   (card.sub ?? []).forEach((sb, i) => {
     add(`sub[${i}].name`, sb.name);
     add(`sub[${i}].def`, sb.def);
@@ -70,4 +74,25 @@ export function entityTexts(e) {
   for (const k of ['name', 'def', 'use', 'relation']) if (e[k]) out.push([k, e[k]]);
   (e.traits ?? []).forEach((t, i) => out.push([`traits[${i}]`, t]));
   return out;
+}
+
+/**
+ * 금융 실무 카드의 절 제목(2026-12-01 소유자 결정). 카드의 sections 는 이 제목만 쓴다.
+ * "답하는 질문", "바뀌는 규칙", "두려워하는 것" 같은 추상적이고 비전문적인 말을 막기 위해 목록으로 묶는다.
+ */
+export const SECTION_TITLES = [
+  '사업 구조', '자금 조달', '자산 운용', '수익 구조', '규제와 제약', '주요 리스크', '거래 상대방', '이해상충',
+  '셀사이드 관점', '바이사이드 관점', '주요 지표', '데이터 출처', '최근 제도 변화',
+  '거래 절차', '참가자별 역할', '수수료와 보수', '위험 부담', '운영상 쟁점', '시장 참가자', '실무 활용', '유의점',
+];
+
+/** 문제와 보기에 조문 번호, 시행령 항호를 쓰지 않는다(2026-12-01). 법령 근거는 카드의 src 에만 둔다. */
+export const LAW_REF = [
+  [/제\s?\d+조(의\d+)?/, '조문 번호는 문제에 쓰지 않는다. 법이 정한 행동과 결과를 묻는다'],
+  [/시행령|감독규정 제/, '시행령, 규정의 항호는 문제에 쓰지 않는다'],
+  [/(CFA|한국은행|금융위원회)\s?(설명|기준)(으로는|에 따르면|상)/, '출처 머리말로 문제를 시작하지 않는다'],
+];
+export function lawRefProblems(text) {
+  if (!text || typeof text !== 'string') return [];
+  return LAW_REF.filter(([re]) => re.test(text)).map(([, why]) => why);
 }

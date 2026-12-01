@@ -217,12 +217,19 @@ export function ReadScreen() {
           </View>
 
           {card.traits?.length ? (
-            <Section title="특징">
+            <Section title={card.sections?.length ? '핵심 특징' : '특징'}>
               {card.traits.map((x, i) => (
                 <Bullet key={i} text={x} />
               ))}
             </Section>
           ) : null}
+          {(card.sections ?? []).map((sc) => (
+            <Section key={sc.title} title={sc.title}>
+              {sc.items.map((x, i) => (
+                <Bullet key={i} text={x} />
+              ))}
+            </Section>
+          ))}
           {card.measure ? (
             <Section title="측정 기준">
               <T s={15} lh={23 / 15}>
@@ -231,7 +238,7 @@ export function ReadScreen() {
             </Section>
           ) : null}
           {card.example ? (
-            <Section title="예시">
+            <Section title={card.sections?.length ? '사례' : '예시'}>
               <View style={{ backgroundColor: t.layer, borderRadius: 12, padding: 14 }}>
                 <T s={15} lh={23 / 15}>
                   {card.example}
@@ -250,7 +257,7 @@ export function ReadScreen() {
             </Section>
           ))}
           {card.contrast?.length ? (
-            <Section title="헷갈리는 개념과 구분">
+            <Section title={card.sections?.length ? '비교' : '헷갈리는 개념과 구분'}>
               {card.contrast.map((x, i) => (
                 <Bullet key={i} text={`${x.with}: ${x.diff}`} />
               ))}

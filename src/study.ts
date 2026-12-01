@@ -20,7 +20,9 @@ export type TaxNode = { id: string; ko: string; short?: string; en?: string; ran
 /** card 는 지식 카드 본문(정의, 특징, 구분 등). 앱은 아직 문제만 쓰고, 카드는 드라이브 문서와 앞으로의 개념 보기에 쓴다. */
 /** sub 는 하위 요소: 이름이 너무 포괄적이라 따로 세우지 않고 이 개념 안에 둔 개념(예: PLV 안의 상대가격). 2026-11-24 소유자 결정. */
 export type ConceptSub = { name: string; en?: string; abbr?: string; full?: string; def: string; traits?: string[]; src?: { title: string; url: string }[] };
-export type ConceptCard = { ko?: string; def: string; traits: string[]; measure?: string; contrast: { with: string; diff: string }[]; example?: string; analogy?: string; src: { title: string; url: string }[]; added?: string; sub?: ConceptSub[] };
+/** sections 는 금융 실무 카드의 절(수익 구조, 규제와 제약 등). 제목은 scripts/content-rules.mjs 의 SECTION_TITLES 만 쓴다(2026-12-01 소유자 결정). */
+export type CardSection = { title: string; items: string[] };
+export type ConceptCard = { ko?: string; def: string; traits: string[]; measure?: string; contrast: { with: string; diff: string }[]; example?: string; analogy?: string; src: { title: string; url: string }[]; added?: string; sub?: ConceptSub[]; sections?: CardSection[] };
 export type Concept = { id: string; name: string; en?: string; node: string; field?: string; topic?: string; abbr?: string; full?: string; card?: ConceptCard; was?: string[] };
 
 /**
