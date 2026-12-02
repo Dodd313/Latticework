@@ -629,3 +629,11 @@ Latticework 시사 앱: 작업 구조 공유 문서
 - 예약 실행에서 드라이브에 쓰기 (7번의 커넥터 제약)
 - 홈 화면 아이콘으로 여는 독립 웹앱과 자체 알림 (공개 주소에 올려야 가능)
 - 방법 B 빌드와 설치
+
+[예약 작업 일시 중지 (2026-12-02 소유자 결정)]
+- 소유자가 점검을 위해 아래 예약 작업을 멈췄다(enabled=false, 삭제하지 않음). 재개는 소유자가 말할 때 같은 id 를 다시 켠다.
+  수집함 매일 처리 trig_011fdJV3gF2zfSns6oskBY7z, 금융 전반 매일 학습 trig_01F7Xc8VcW6SNJk3CctMrkSx,
+  시사 아침 발행 trig_013XoRU9Ben32GpDkaKJhZ2v, 시사 동기화(feed.json과 Latti 하루 묶음) trig_01VgEqAUM5XHyDG29vJdXwQx,
+  시사 아침 알림 trig_01L9dJrd95nNkKGfG9wcvDsv, 시사 저녁 퀴즈 알림 trig_01Ac2Uu6LMVhgDCWQR62N3Wd.
+- 멈춘 동안: 새 기사가 없으니 홈의 뉴스 과제는 생기지 않는다(그날 기사가 없으면 목표에서 빠진다). Latti 는 기사 줄 없이 고정 줄만 말한다.
+  수집함에 넣은 자료는 처리되지 않고 그대로 쌓인다.
