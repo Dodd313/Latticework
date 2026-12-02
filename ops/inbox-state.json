@@ -128,7 +128,7 @@
    "title": "12/01",
    "status": "partial",
    "made": "2026-11-30",
-   "note": "선물계약(sub 선도계약) 새 카드. 용선은 선철 카드 보강(sub), CLAUDE.md 경로 규칙은 CLAUDE.md 카드 보강(sub .claude/rules). SEC 공시 서류는 넣지 않음: sec.gov 가 check-quotes 의 기본 User-Agent 를 403 으로 막고 다른 1등급 호스트도 막힘(소유자 결정 필요). 용선 생산량과 고로 가동률 문장은 1등급 출처를 못 찾아 뺌. 처리됨으로 옮김",
+   "note": "선물계약(sub 선도계약) 새 카드. 용선은 선철 카드 보강(sub), CLAUDE.md 경로 규칙은 CLAUDE.md 카드 보강(sub .claude/rules). SEC 공시 서류는 넣지 않음: sec.gov 가 check-quotes 의 기본 User-Agent 를 403 으로 막고 다른 1등급 호스트도 막힘(소유자 결정 필요). 용선 생산량과 고로 가동률 문장은 1등급 출처를 못 찾아 뺌. SEC 항목이 남아 수집함에 둠(partial, 다음 실행은 pending 만 다시 봄)",
    "at": "2026-12-02",
    "cards": 1,
    "vocab": 8,
