@@ -126,14 +126,30 @@
   },
   "1Plcezj289zuF89nD81bzHp8bJkxrHih5wBUzO_-kwVU": {
    "title": "12/01",
-   "status": "memo",
+   "status": "partial",
    "made": "2026-11-30",
-   "note": "2026-12-01 확인: 비어 있음"
+   "note": "선물계약(sub 선도계약) 새 카드. 용선은 선철 카드 보강(sub), CLAUDE.md 경로 규칙은 CLAUDE.md 카드 보강(sub .claude/rules). SEC 공시 서류는 넣지 않음: sec.gov 가 check-quotes 의 기본 User-Agent 를 403 으로 막고 다른 1등급 호스트도 막힘(소유자 결정 필요). 용선 생산량과 고로 가동률 문장은 1등급 출처를 못 찾아 뺌. 처리됨으로 옮김",
+   "at": "2026-12-02",
+   "cards": 1,
+   "vocab": 8,
+   "docs": [
+    "1PWSjrpCl4CdpClAoEUhrMMx4we0I_guBvXbTOVgX5Hk",
+    "1LDJBv6wKrAwt1XghOhU9Yi0chtpWrnRWD439oUGjczw",
+    "1TgQ0-6B49guW8CP-JGOGatH9vkq6tCHncTOWnDf_ZCc"
+   ],
+   "pending": [
+    {
+     "line": "SEC 보고서의 구성",
+     "judge": "새 개념(n:fin-analysis)",
+     "why": "sec.gov 403(check-quotes UA), investor.gov 등 프록시 차단"
+    }
+   ]
   },
   "11Wo4YSRY9qgqeHusJorhBSKPg4dcdeUew9eV3qIN7nI": {
    "title": "12/02",
    "status": "memo",
-   "made": "2026-12-01"
+   "made": "2026-12-01",
+   "note": "2026-12-02 확인: 비어 있음"
   },
   "1S5dveqvtiiYh1LIrHjQ2bIyT_99K8XoBCSOD9u3dJtU": {
    "title": "금융 전반 9강",
@@ -163,6 +179,16 @@
    "title": "12/03",
    "status": "memo",
    "made": "2026-12-02"
+  },
+  "1Xyxef3m52K51rb7gqx3q0Zl1peGDbTKeWgwr3E8ai6Q": {
+   "title": "금융 전반 1강(새 체계)",
+   "status": "done",
+   "at": "2026-12-02",
+   "cards": 3,
+   "vocab": 2,
+   "doc": "1MbGNahGappj50KFafYqjwCZalN3wKXcwli7Van__ZjY",
+   "note": "직접금융과 간접금융, 금융시스템(n:fin-inst-basics), 예금자보호 한도(n:fin-inst-oversight). 노트의 \"손실을 누가 먼저 지나\"는 구분 기준이 아니라 손실 구조의 설명으로 둠(한국은행은 펀드도 간접금융으로 봄). 처리됨으로 옮김",
+   "pending": []
   }
  },
  "log": [
@@ -238,6 +264,21 @@
     "16Qg4WIB3DbwwRF_0jyqx8Yp5wW7GjEp9d_FXmXpKbCY",
     "1m1ufof3uaM8OZo2GyzzzW_pQsvXsFT0GTs3Rq7O0G9U",
     "13gRodh1C9etLMKqYM8sz3My_KrRM_0bejO1QkCcWCrU"
+   ]
+  },
+  {
+   "at": "2026-12-02",
+   "cards": 4,
+   "questions": 33,
+   "extended": 2,
+   "extendQuestions": 3,
+   "vocab": 10,
+   "entities": 0,
+   "docs": [
+    "1MbGNahGappj50KFafYqjwCZalN3wKXcwli7Van__ZjY",
+    "1PWSjrpCl4CdpClAoEUhrMMx4we0I_guBvXbTOVgX5Hk",
+    "1LDJBv6wKrAwt1XghOhU9Yi0chtpWrnRWD439oUGjczw",
+    "1TgQ0-6B49guW8CP-JGOGatH9vkq6tCHncTOWnDf_ZCc"
    ]
   }
  ]
